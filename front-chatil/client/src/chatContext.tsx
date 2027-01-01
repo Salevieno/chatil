@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { io, Socket } from "socket.io-client";
 import {
@@ -30,7 +30,7 @@ type ChatContextValue = {
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 
 export function ChatProvider({ children }: { children: ReactNode }) {
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const socketRef = useRef<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [nickname, setNickname] = useState("");
   const [status, setStatus] = useState("Conectando ao chat...");
@@ -49,7 +49,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       autoConnect: true,
     });
 
-    setSocket(client);
+    socketRef.current = client;
 
     client.on("connect", () => {
       setConnected(true);
@@ -120,7 +120,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const connectUser = (value: string) => {
+  const connectUser = useCallback((value: string) => {
     const trimmed = value.trim().slice(0, 20);
 
     if (!trimmed) {
@@ -130,10 +130,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
     setNickname(trimmed);
     setError(null);
-    socket?.emit(SOCKET_EVENTS.JOIN, { username: trimmed });
-  };
+    socketRef.current?.emit(SOCKET_EVENTS.JOIN, { username: trimmed });
+  }, []);
 
-  const sendMessage = (message: string) => {
+  const sendMessage = useCallback((message: string) => {
     const trimmed = message.trim();
 
     if (!trimmed) {
@@ -146,9 +146,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return false;
     }
 
-    socket?.emit(SOCKET_EVENTS.MESSAGE_SEND, { message: trimmed });
+    socketRef.current?.emit(SOCKET_EVENTS.MESSAGE_SEND, { message: trimmed });
     return true;
-  };
+  }, [nickname]);
 
   const setTheme = (theme: ChatTheme) => setSettings((prev) => ({ ...prev, theme }));
   const setBackgroundImage = (backgroundImage: string) =>
@@ -176,12 +176,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setTypingUsers,
       clearError,
     }),
-    [connected, nickname, status, error, messages, users, settings]
+    [connected, nickname, status, error, messages, users, settings, connectUser, sendMessage]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
 
+// The hook lives next to its provider on purpose; this only affects fast refresh in development.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useChat() {
   const context = useContext(ChatContext);
 

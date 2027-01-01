@@ -1,28 +1,33 @@
-# Dependências
+# Dependencies
 node_modules/
-**/node_modules/
 
-# Variáveis de ambiente
+# Build output and caches
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local environment files (commit only the .env.example templates)
 .env
-.env.local
 .env.*
-**/.env
-**/.env.local
-**/.env.*
-!**/.env.example
-!/.env.example
-
-# Builds e artefatos
-/dist/
-/build/
-/.vite/
+!.env.example
 
 # Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+logs/
+*.log
 
-# Sistema
+# Local overrides
+*.local
+
+# Editors: only shareable VS Code files are versioned
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
+.idea/
+*.sw?
+
+# Operating system
 .DS_Store
 Thumbs.db
+Desktop.ini
