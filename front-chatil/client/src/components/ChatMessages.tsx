@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useChat } from "../chatContext";
 
 export function ChatMessages() {
-  const { messages, sendMessage } = useChat();
+  const { messages, sendMessage, settings } = useChat();
   const [input, setInput] = useState("");
 
   const handleSend = () => {
@@ -35,6 +35,10 @@ export function ChatMessages() {
           </article>
         ))}
       </div>
+
+      {settings.typingUsers.length > 0 && (
+        <p className="typing-hint">{settings.typingUsers.map((user) => user.username).join(", ")} está digitando...</p>
+      )}
 
       <div className="composer">
         <input

@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { io, Socket } from "socket.io-client";
-import { SOCKET_EVENTS, type ChatMessage, type ChatUser, type SocketEventMap } from "./types/chat";
+import {
+  SOCKET_EVENTS,
+  type ChatMessage,
+  type ChatSettingsState,
+  type ChatTheme,
+  type ChatUser,
+  type SocketEventMap,
+} from "./types/chat";
 
 type ChatContextValue = {
   connected: boolean;
@@ -10,8 +17,13 @@ type ChatContextValue = {
   error: string | null;
   messages: ChatMessage[];
   users: ChatUser[];
+  settings: ChatSettingsState;
   connectUser: (nickname: string) => void;
   sendMessage: (message: string) => boolean;
+  setTheme: (theme: ChatTheme) => void;
+  setBackgroundImage: (value: string) => void;
+  setNotificationsEnabled: (value: boolean) => void;
+  setTypingUsers: (users: ChatUser[]) => void;
   clearError: () => void;
 };
 
@@ -25,6 +37,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [users, setUsers] = useState<ChatUser[]>([]);
+  const [settings, setSettings] = useState<ChatSettingsState>({
+    theme: "classic",
+    backgroundImage: "",
+    notificationsEnabled: true,
+    typingUsers: [],
+  });
 
   useEffect(() => {
     const client = io(import.meta.env.VITE_SOCKET_URL, {
@@ -132,6 +150,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const setTheme = (theme: ChatTheme) => setSettings((prev) => ({ ...prev, theme }));
+  const setBackgroundImage = (backgroundImage: string) =>
+    setSettings((prev) => ({ ...prev, backgroundImage }));
+  const setNotificationsEnabled = (notificationsEnabled: boolean) =>
+    setSettings((prev) => ({ ...prev, notificationsEnabled }));
+  const setTypingUsers = (typingUsers: ChatUser[]) =>
+    setSettings((prev) => ({ ...prev, typingUsers }));
   const clearError = () => setError(null);
 
   const value = useMemo(
@@ -142,11 +167,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       error,
       messages,
       users,
+      settings,
       connectUser,
       sendMessage,
+      setTheme,
+      setBackgroundImage,
+      setNotificationsEnabled,
+      setTypingUsers,
       clearError,
     }),
-    [connected, nickname, status, error, messages, users]
+    [connected, nickname, status, error, messages, users, settings]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

@@ -1,4 +1,5 @@
 export type ChatMessageType = "message" | "system";
+export type ChatTheme = "classic" | "midnight" | "forest";
 
 export interface ChatMessage {
   id: string;
@@ -32,6 +33,13 @@ export const SOCKET_EVENTS = {
   LEFT: "chat:left",
   ERROR: "chat:error",
 } as const;
+
+export interface ChatSettingsState {
+  theme: ChatTheme;
+  backgroundImage: string;
+  notificationsEnabled: boolean;
+  typingUsers: ChatUser[];
+}
 
 export interface SocketEventMap {
   [SOCKET_EVENTS.JOIN]: { username: string };
